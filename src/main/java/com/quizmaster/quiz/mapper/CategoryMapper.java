@@ -12,7 +12,8 @@ public interface CategoryMapper {
 
     @Mapping(source = "parent.uuid",     target = "parentUuid")
     @Mapping(source = "parent.name",     target = "parentName")
-    @Mapping(source = "createdBy.uuid",  target = "createdByUuid")
+    // createdByUuid/createdByName are auth-service data (quiz-service only holds
+    // createdByUserId/createdByEmail) — left null pending an auth lookup.
     CategoryResponse toResponse(Category category);
 
     // ─── Request → Entity (Create) ──────────────────────
@@ -20,7 +21,6 @@ public interface CategoryMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "uuid", ignore = true) // auto-generated in @PrePersist
     @Mapping(target = "parent", ignore = true)       // resolved in service
-    @Mapping(target = "createdBy", ignore = true)     // set in service
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "deletedAt", ignore = true)
@@ -32,7 +32,6 @@ public interface CategoryMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "uuid", ignore = true)
     @Mapping(target = "parent", ignore = true)
-    @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "deletedAt", ignore = true)

@@ -39,7 +39,7 @@ public interface QuizRepository extends JpaRepository<Quiz, Long> {
             @Param("from") java.time.Instant from,
             @Param("to") java.time.Instant to);
 
-    Page<Quiz> findByCreatedByIdAndDeletedAtIsNull(Long userId, Pageable pageable);
+    Page<Quiz> findByCreatedByUserIdAndDeletedAtIsNull(Long userId, Pageable pageable);
 
     @Query("SELECT q FROM Quiz q LEFT JOIN FETCH q.tags LEFT JOIN FETCH q.category WHERE q.id = :id AND q.deletedAt IS NULL")
     Optional<Quiz> findByIdWithTagsAndCategory(Long id);

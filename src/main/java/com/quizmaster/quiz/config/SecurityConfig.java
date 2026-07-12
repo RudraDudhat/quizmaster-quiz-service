@@ -46,6 +46,10 @@ public class SecurityConfig {
                         // Liveness/readiness probes for Docker healthchecks
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info")
                         .permitAll()
+                        // Internal service-to-service API (e.g. attempt-service's
+                        // snapshot fetch). Reachable only on the trusted network —
+                        // never gateway-routed — so no X-User-* headers arrive.
+                        .requestMatchers("/api/internal/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint((request, response, authException) -> {

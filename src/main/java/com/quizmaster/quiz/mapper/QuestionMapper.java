@@ -17,8 +17,8 @@ public interface QuestionMapper {
 
     // ─── Entity → Response ──────────────────────────────
 
-    @Mapping(source = "createdBy.uuid",     target = "createdByUuid")
-    @Mapping(source = "createdBy.fullName", target = "createdByName")
+    // createdByUuid/createdByName are auth-service data (quiz-service holds only
+    // createdByUserId/createdByEmail) — left null pending an auth lookup.
     @Mapping(source = "options", target = "options", qualifiedByName = "optionsToResponse")
     @Mapping(source = "tags", target = "tags", qualifiedByName = "tagsToNames")
     QuestionResponse toResponse(Question question);
@@ -27,7 +27,6 @@ public interface QuestionMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "uuid", ignore = true)
-    @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "tags", ignore = true)
     @Mapping(target = "options", ignore = true)
     @Mapping(target = "isArchived", ignore = true)
@@ -41,7 +40,6 @@ public interface QuestionMapper {
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "uuid", ignore = true)
-    @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "tags", ignore = true)
     @Mapping(target = "options", ignore = true)
     @Mapping(target = "createdAt", ignore = true)

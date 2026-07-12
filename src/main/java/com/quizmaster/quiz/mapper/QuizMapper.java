@@ -18,8 +18,8 @@ public interface QuizMapper {
 
     @Mapping(source = "category.uuid", target = "categoryUuid")
     @Mapping(source = "category.name", target = "categoryName")
-    @Mapping(source = "createdBy.uuid", target = "createdByUuid")
-    @Mapping(source = "createdBy.fullName", target = "createdByName")
+    // createdByUuid/createdByName are auth-service data (quiz-service holds only
+    // createdByUserId/createdByEmail) — left null pending an auth lookup.
     @Mapping(source = "tags", target = "tags", qualifiedByName = "tagsToNames")
     QuizResponse toResponse(Quiz quiz);
 
@@ -28,7 +28,6 @@ public interface QuizMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "uuid", ignore = true)
     @Mapping(target = "category", ignore = true)
-    @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "tags", ignore = true)
     @Mapping(target = "allowedIpRange", ignore = true)
@@ -44,7 +43,6 @@ public interface QuizMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "uuid", ignore = true)
     @Mapping(target = "category", ignore = true)
-    @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "tags", ignore = true)
     @Mapping(target = "allowedIpRange", ignore = true)
@@ -60,11 +58,10 @@ public interface QuizMapper {
     @Mapping(target = "uuid", ignore = true)
 
     @Mapping(target = "title", expression = "java(original.getTitle() + \" (Copy)\")")
-    @Mapping(target = "description", source = "description")
-    @Mapping(target = "instructions", source = "instructions")
-    @Mapping(target = "category", source = "category")
+    @Mapping(target = "description", source = "original.description")
+    @Mapping(target = "instructions", source = "original.instructions")
+    @Mapping(target = "category", source = "original.category")
 
-    @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "createdByUserId", source = "userId")
     @Mapping(target = "createdByEmail", source = "adminEmail")
 
