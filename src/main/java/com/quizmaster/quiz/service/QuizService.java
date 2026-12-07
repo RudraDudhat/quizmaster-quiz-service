@@ -1,5 +1,6 @@
 package com.quizmaster.quiz.service;
 
+import com.quizmaster.quiz.cache.QuizCacheEvictor;
 import com.quizmaster.quiz.client.AuthServiceClient;
 import com.quizmaster.quiz.client.GroupSummary;
 import com.quizmaster.quiz.dto.request.CreateQuizRequest;
@@ -42,11 +43,13 @@ public class QuizService {
     private final QuizQuestionRepository quizQuestionRepository;
     private final QuizMapper quizMapper;
     private final AuthServiceClient authServiceClient;
+    private final QuizCacheEvictor cacheEvictor;
 
     // ─── CREATE ─────────────────────────────────────────
 
     @Transactional
     public QuizResponse createQuiz(CreateQuizRequest request, String adminEmail, Long userId) {
+        cacheEvictor.categories();
         Category category = null;
         if (request.getCategoryUuid() != null) {
             category = categoryRepository.findByUuidAndDeletedAtIsNull(request.getCategoryUuid())
@@ -102,6 +105,8 @@ public class QuizService {
 
     @Transactional
     public QuizResponse updateQuiz(UUID uuid, UpdateQuizRequest request, String adminEmail, Long userId) {
+        cacheEvictor.quizSnapshot(uuid);
+        cacheEvictor.categories();
         Quiz quiz = quizRepository.findByUuidAndDeletedAtIsNull(uuid)
                 .orElseThrow(() -> new BadRequestException("Quiz not found"));
         return doUpdateQuiz(quiz, request, userId);
@@ -137,6 +142,7 @@ public class QuizService {
 
     @Transactional
     public QuizResponse updateStatus(UUID uuid, QuizStatus newStatus) {
+        cacheEvictor.quizSnapshot(uuid);
         Quiz quiz = quizRepository.findByUuidAndDeletedAtIsNull(uuid)
                 .orElseThrow(() -> new BadRequestException("Quiz not found"));
         return doUpdateStatus(quiz, newStatus);
@@ -164,6 +170,8 @@ public class QuizService {
 
     @Transactional
     public void softDeleteQuiz(UUID uuid) {
+        cacheEvictor.quizSnapshot(uuid);
+        cacheEvictor.categories();
         Quiz quiz = quizRepository.findByUuidAndDeletedAtIsNull(uuid)
                 .orElseThrow(() -> new BadRequestException("Quiz not found"));
         quiz.setDeletedAt(Instant.now());
@@ -175,6 +183,7 @@ public class QuizService {
 
     @Transactional
     public QuizResponse duplicateQuiz(UUID uuid, String adminEmail, Long userId) {
+        cacheEvictor.categories();
         Quiz original = quizRepository.findByUuidWithTagsAndCategory(uuid)
                 .orElseThrow(() -> new BadRequestException("Quiz not found"));
         Quiz copy = quizMapper.duplicate(original, adminEmail, userId);

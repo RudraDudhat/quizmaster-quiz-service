@@ -1,5 +1,6 @@
 package com.quizmaster.quiz.service;
 
+import com.quizmaster.quiz.cache.QuizCacheEvictor;
 import com.quizmaster.quiz.dto.request.CreateQuestionRequest;
 import com.quizmaster.quiz.dto.request.OptionRequest;
 import com.quizmaster.quiz.dto.request.UpdateQuestionRequest;
@@ -32,6 +33,7 @@ public class QuestionService {
     private final QuizQuestionRepository quizQuestionRepository;
     private final TagRepository tagRepository;
     private final QuestionMapper questionMapper;
+    private final QuizCacheEvictor cacheEvictor;
 
     // ─── CREATE ─────────────────────────────────────────
 
@@ -124,6 +126,7 @@ public class QuestionService {
 
     @Transactional
     public QuestionResponse updateQuestion(UUID uuid, UpdateQuestionRequest request) {
+        cacheEvictor.allQuizSnapshots();
         Question question = questionRepository.findByUuidAndDeletedAtIsNull(uuid)
                 .orElseThrow(() -> new BadRequestException("Question not found"));
         return doUpdateQuestion(question, request);
@@ -152,6 +155,7 @@ public class QuestionService {
 
     @Transactional
     public void softDeleteQuestion(UUID uuid) {
+        cacheEvictor.allQuizSnapshots();
         Question question = questionRepository.findByUuidAndDeletedAtIsNull(uuid)
                 .orElseThrow(() -> new BadRequestException("Question not found"));
         question.setDeletedAt(Instant.now());

@@ -1,5 +1,6 @@
 package com.quizmaster.quiz.service;
 
+import com.quizmaster.quiz.cache.QuizCacheEvictor;
 import com.quizmaster.quiz.dto.request.AddQuestionToQuizRequest;
 import com.quizmaster.quiz.dto.request.BulkAddQuestionsRequest;
 import com.quizmaster.quiz.dto.request.ReorderQuestionsRequest;
@@ -32,11 +33,13 @@ public class QuizQuestionService {
     private final QuizRepository quizRepository;
     private final QuestionRepository questionRepository;
     private final QuizQuestionMapper quizQuestionMapper;
+    private final QuizCacheEvictor cacheEvictor;
 
     // ─── ADD QUESTION TO QUIZ ──────────────────────────
 
     @Transactional
     public QuizQuestionResponse addQuestionToQuiz(UUID quizUuid, AddQuestionToQuizRequest request) {
+        cacheEvictor.quizSnapshot(quizUuid);
         Quiz quiz = quizRepository.findByUuidAndDeletedAtIsNull(quizUuid)
                 .orElseThrow(() -> new BadRequestException("Quiz not found"));
 
@@ -71,6 +74,7 @@ public class QuizQuestionService {
 
     @Transactional
     public BulkAddResponse bulkAddQuestionsToQuiz(UUID quizUuid, BulkAddQuestionsRequest request) {
+        cacheEvictor.quizSnapshot(quizUuid);
         Quiz quiz = quizRepository.findByUuidAndDeletedAtIsNull(quizUuid)
                 .orElseThrow(() -> new BadRequestException("Quiz not found"));
 
@@ -123,6 +127,7 @@ public class QuizQuestionService {
 
     @Transactional
     public void removeQuestionFromQuiz(UUID quizUuid, UUID questionUuid) {
+        cacheEvictor.quizSnapshot(quizUuid);
         Quiz quiz = quizRepository.findByUuidAndDeletedAtIsNull(quizUuid)
                 .orElseThrow(() -> new BadRequestException("Quiz not found"));
 
@@ -162,6 +167,7 @@ public class QuizQuestionService {
 
     @Transactional
     public void reorderQuestions(UUID quizUuid, ReorderQuestionsRequest request) {
+        cacheEvictor.quizSnapshot(quizUuid);
         Quiz quiz = quizRepository.findByUuidAndDeletedAtIsNull(quizUuid)
                 .orElseThrow(() -> new BadRequestException("Quiz not found"));
 

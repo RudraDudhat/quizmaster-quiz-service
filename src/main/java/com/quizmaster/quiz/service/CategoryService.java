@@ -1,5 +1,7 @@
 package com.quizmaster.quiz.service;
 
+import com.quizmaster.quiz.cache.QuizCacheEvictor;
+import com.quizmaster.quiz.config.CacheConfig;
 import com.quizmaster.quiz.dto.request.CreateCategoryRequest;
 import com.quizmaster.quiz.dto.response.CategoryResponse;
 import com.quizmaster.quiz.entity.Category;
@@ -8,6 +10,7 @@ import com.quizmaster.quiz.mapper.CategoryMapper;
 import com.quizmaster.quiz.repository.CategoryRepository;
 import com.quizmaster.quiz.repository.QuizRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,11 +26,13 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
     private final QuizRepository quizRepository;
+    private final QuizCacheEvictor cacheEvictor;
 
     // ─── CREATE ─────────────────────────────────────────
 
     @Transactional
     public CategoryResponse createCategory(CreateCategoryRequest request, String adminEmail, Long userId) {
+        cacheEvictor.categories();
         Category parent = resolveParent(request.getParentUuid());
 
         Category category = categoryMapper.toEntity(request);
@@ -41,6 +46,9 @@ public class CategoryService {
 
     // ─── READ ───────────────────────────────────────────
 
+    // Cached in Redis (single entry). Evicted whenever a category or a quiz
+    // changes, because each row carries its quiz count.
+    @Cacheable(CacheConfig.CATEGORIES)
     @Transactional(readOnly = true)
     public List<CategoryResponse> getAllCategories() {
         return categoryRepository.findByDeletedAtIsNull()
@@ -68,6 +76,7 @@ public class CategoryService {
 
     @Transactional
     public CategoryResponse updateCategory(UUID uuid, CreateCategoryRequest request) {
+        cacheEvictor.categories();
         Category category = categoryRepository.findByUuidAndDeletedAtIsNull(uuid)
                 .orElseThrow(() -> new BadRequestException("Category not found"));
         return doUpdateCategory(category, request);
@@ -89,6 +98,7 @@ public class CategoryService {
 
     @Transactional
     public void softDeleteCategory(UUID uuid) {
+        cacheEvictor.categories();
         Category category = categoryRepository.findByUuidAndDeletedAtIsNull(uuid)
                 .orElseThrow(() -> new BadRequestException("Category not found"));
         long quizCount = quizRepository.countByCategoryIdAndDeletedAtIsNull(category.getId());
