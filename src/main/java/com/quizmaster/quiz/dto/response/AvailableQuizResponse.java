@@ -56,6 +56,8 @@ public class AvailableQuizResponse {
 
     /** True when quiz start requires an access code, but never exposes the code value itself. */
     private Boolean requiresAccessCode;
+    private Boolean shuffleQuestions;
+    private Boolean showCorrectAnswers;
 
     private BigDecimal studentBestScore;
 

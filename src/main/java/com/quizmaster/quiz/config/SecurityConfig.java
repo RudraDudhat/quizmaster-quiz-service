@@ -50,6 +50,9 @@ public class SecurityConfig {
                         // snapshot fetch). Reachable only on the trusted network —
                         // never gateway-routed — so no X-User-* headers arrive.
                         .requestMatchers("/api/internal/**").permitAll()
+                        // Safety net: every admin path needs an admin role, even if a
+                        // controller is added later without its own @PreAuthorize.
+                        .requestMatchers("/api/v1/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint((request, response, authException) -> {
@@ -57,6 +60,12 @@ public class SecurityConfig {
                             response.setContentType("application/json");
                             response.getWriter()
                                     .write("{\"error\":\"Unauthorized\",\"message\":\"Authentication required\"}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json");
+                            response.getWriter()
+                                    .write("{\"error\":\"Forbidden\",\"message\":\"You do not have permission to perform this action\"}");
                         }))
                 .addFilterBefore(headerAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

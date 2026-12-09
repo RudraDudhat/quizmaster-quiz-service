@@ -136,6 +136,8 @@ public class StudentDashboardService {
                 .expiresAt(quiz.getExpiresAt())
                 .quizStatus(quizStatus)
                 .requiresAccessCode(quiz.getAccessCode() != null && !quiz.getAccessCode().isBlank())
+                .shuffleQuestions(quiz.getShuffleQuestions())
+                .showCorrectAnswers(quiz.getShowCorrectAnswers())
                 .assignedGroupUuids(quizGroupAssignmentRepository.findGroupUuidsByQuizId(quiz.getId())
                         .stream().map(UUID::toString).collect(Collectors.toList()))
                 .build();
