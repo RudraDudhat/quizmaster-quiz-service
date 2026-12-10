@@ -58,6 +58,7 @@ public class AvailableQuizResponse {
     private Boolean requiresAccessCode;
     private Boolean shuffleQuestions;
     private Boolean showCorrectAnswers;
+    private Boolean showLeaderboard;
 
     private BigDecimal studentBestScore;
 

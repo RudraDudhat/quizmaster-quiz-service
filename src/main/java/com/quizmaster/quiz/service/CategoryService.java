@@ -94,6 +94,18 @@ public class CategoryService {
         return categoryMapper.toResponse(category);
     }
 
+    /** Quizzes in a category, for the category details window. */
+    @Transactional(readOnly = true)
+    public java.util.List<java.util.Map<String, Object>> getQuizzes(UUID uuid) {
+        Category category = categoryRepository.findByUuidAndDeletedAtIsNull(uuid)
+                .orElseThrow(() -> new BadRequestException("Category not found"));
+        return quizRepository.findByCategoryIdAndDeletedAtIsNull(category.getId(),
+                        org.springframework.data.domain.PageRequest.of(0, 100, org.springframework.data.domain.Sort.by("title")))
+                .stream()
+                .map(q -> java.util.Map.<String, Object>of("uuid", q.getUuid(), "title", String.valueOf(q.getTitle()), "status", String.valueOf(q.getStatus())))
+                .collect(java.util.stream.Collectors.toList());
+    }
+
     // ─── SOFT DELETE ────────────────────────────────────
 
     @Transactional

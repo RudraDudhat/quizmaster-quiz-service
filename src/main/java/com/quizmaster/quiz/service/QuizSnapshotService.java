@@ -72,6 +72,7 @@ public class QuizSnapshotService {
                 .shuffleQuestions(quiz.getShuffleQuestions())
                 .shuffleOptions(quiz.getShuffleOptions())
                 .showCorrectAnswers(quiz.getShowCorrectAnswers())
+                .showLeaderboard(quiz.getShowLeaderboard())
                 .questions(questions)
                 .build();
 

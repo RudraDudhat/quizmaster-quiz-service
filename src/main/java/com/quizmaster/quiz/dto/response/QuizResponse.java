@@ -44,6 +44,8 @@ public class QuizResponse {
     // Scoring
     private BigDecimal totalMarks;
     private BigDecimal passMarks;
+    private Integer plannedQuestions;
+    private BigDecimal plannedMarks;
     private BigDecimal negativeMarkingFactor;
 
     // Attempt rules

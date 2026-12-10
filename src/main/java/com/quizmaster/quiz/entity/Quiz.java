@@ -83,6 +83,13 @@ public class Quiz {
     @Column(name = "pass_marks", nullable = false, precision = 8, scale = 2)
     private BigDecimal passMarks;
 
+    /** The admin's plan: how many questions and marks the quiz should end up with (guides AI drafting). */
+    @Column(name = "planned_questions")
+    private Integer plannedQuestions;
+
+    @Column(name = "planned_marks", precision = 8, scale = 2)
+    private BigDecimal plannedMarks;
+
     @Column(name = "negative_marking_factor", nullable = false, precision = 4, scale = 2)
     private BigDecimal negativeMarkingFactor;
 

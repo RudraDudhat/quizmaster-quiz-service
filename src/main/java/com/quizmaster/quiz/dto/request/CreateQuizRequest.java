@@ -58,6 +58,14 @@ public class CreateQuizRequest {
     @DecimalMin(value = "0.0", message = "Pass marks cannot be negative")
     private BigDecimal passMarks;
 
+    @jakarta.validation.constraints.Min(value = 1, message = "Plan at least 1 question")
+    @jakarta.validation.constraints.Max(value = 500, message = "Plan at most 500 questions")
+    private Integer plannedQuestions;
+
+    @DecimalMin(value = "0.5", message = "Total marks must be at least 0.5")
+    @DecimalMax(value = "99999.99", message = "Total marks exceeds maximum")
+    private BigDecimal plannedMarks;
+
     @DecimalMin(value = "0.0", message = "Negative marking factor cannot be negative")
     @DecimalMax(value = "1.0", message = "Negative marking factor cannot exceed 1.0")
     private BigDecimal negativeMarkingFactor;

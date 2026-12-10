@@ -70,6 +70,50 @@ public class TagService {
                 .collect(Collectors.toList());
     }
 
+    // ─── UPDATE ─────────────────────────────────────────
+
+    @Transactional
+    public TagResponse updateTag(UUID uuid, TagRequest request) {
+        Tag tag = tagRepository.findByUuid(uuid)
+                .orElseThrow(() -> new BadRequestException("Tag not found"));
+        String name = request.getName().trim();
+        tagRepository.findByNameIgnoreCase(name)
+                .filter(other -> !other.getId().equals(tag.getId()))
+                .ifPresent(other -> {
+                    throw new BadRequestException("Tag already exists. Please use a different name.");
+                });
+        if (!name.equalsIgnoreCase(tag.getName())) {
+            String baseSlug = generateSlug(name);
+            String finalSlug = baseSlug;
+            int counter = 1;
+            while (tagRepository.existsBySlug(finalSlug)) {
+                finalSlug = baseSlug + "-" + counter;
+                counter++;
+            }
+            tag.setSlug(finalSlug);
+        }
+        tag.setName(name);
+        TagResponse response = tagMapper.toResponse(tagRepository.save(tag));
+        response.setQuizCount(tagRepository.countQuizzesByTagId(tag.getId()));
+        response.setQuestionCount(tagRepository.countQuestionsByTagId(tag.getId()));
+        return response;
+    }
+
+    /** Quizzes and questions that use a tag, for the tag details window. */
+    @Transactional(readOnly = true)
+    public java.util.Map<String, Object> getUsage(UUID uuid) {
+        Tag tag = tagRepository.findByUuid(uuid)
+                .orElseThrow(() -> new BadRequestException("Tag not found"));
+        java.util.List<java.util.Map<String, Object>> quizzes = tagRepository.findQuizzesByTagId(tag.getId()).stream()
+                .map(q -> java.util.Map.<String, Object>of("uuid", q.getUuid(), "title", String.valueOf(q.getTitle()), "status", String.valueOf(q.getStatus())))
+                .collect(Collectors.toList());
+        java.util.List<java.util.Map<String, Object>> questions = tagRepository
+                .findQuestionsByTagId(tag.getId(), org.springframework.data.domain.PageRequest.of(0, 50)).stream()
+                .map(q -> java.util.Map.<String, Object>of("uuid", q.getUuid(), "text", String.valueOf(q.getQuestionText())))
+                .collect(Collectors.toList());
+        return java.util.Map.of("quizzes", quizzes, "questions", questions);
+    }
+
     // ─── DELETE ─────────────────────────────────────────
 
     @Transactional

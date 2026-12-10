@@ -31,4 +31,10 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
 
     @Query("SELECT COUNT(que) FROM Question que JOIN que.tags t WHERE t.id = :tagId AND que.deletedAt IS NULL")
     long countQuestionsByTagId(@Param("tagId") Long tagId);
+
+    @Query("SELECT q FROM Quiz q JOIN q.tags t WHERE t.id = :tagId AND q.deletedAt IS NULL ORDER BY q.title")
+    java.util.List<com.quizmaster.quiz.entity.Quiz> findQuizzesByTagId(@Param("tagId") Long tagId);
+
+    @Query("SELECT que FROM Question que JOIN que.tags t WHERE t.id = :tagId AND que.deletedAt IS NULL ORDER BY que.id DESC")
+    java.util.List<com.quizmaster.quiz.entity.Question> findQuestionsByTagId(@Param("tagId") Long tagId, org.springframework.data.domain.Pageable pageable);
 }

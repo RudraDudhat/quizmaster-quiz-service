@@ -44,6 +44,11 @@ public class CategoryController {
         return ResponseEntity.ok(ApiResponse.success("Category retrieved", response));
     }
 
+    @GetMapping("/{uuid}/quizzes")
+    public ResponseEntity<ApiResponse<java.util.List<java.util.Map<String, Object>>>> getCategoryQuizzes(@PathVariable String uuid) {
+        return ResponseEntity.ok(ApiResponse.success("Category quizzes", categoryService.getQuizzes(UUID.fromString(uuid))));
+    }
+
     @PutMapping("/{uuid}")
     public ResponseEntity<ApiResponse<CategoryResponse>> updateCategory(
             @PathVariable String uuid,

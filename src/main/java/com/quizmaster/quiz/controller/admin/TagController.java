@@ -43,6 +43,17 @@ public class TagController {
         return ResponseEntity.ok(ApiResponse.success("Tags found", tags));
     }
 
+    @GetMapping("/{uuid}/usage")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Object>>> getTagUsage(@PathVariable String uuid) {
+        return ResponseEntity.ok(ApiResponse.success("Tag usage", tagService.getUsage(UUID.fromString(uuid))));
+    }
+
+    @PutMapping("/{uuid}")
+    public ResponseEntity<ApiResponse<TagResponse>> updateTag(
+            @PathVariable String uuid, @Valid @RequestBody TagRequest request) {
+        return ResponseEntity.ok(ApiResponse.success("Tag updated", tagService.updateTag(UUID.fromString(uuid), request)));
+    }
+
     @DeleteMapping("/{uuid}")
     public ResponseEntity<ApiResponse<Void>> deleteTag(@PathVariable String uuid) {
         tagService.deleteTag(UUID.fromString(uuid));
